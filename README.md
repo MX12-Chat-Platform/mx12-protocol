@@ -8,6 +8,12 @@ MX12 combines a messenger with optional tools for communication, travel and team
 
 This repository contains selected protocol definitions, a runnable web client check, licensing records and source archives for covered third-party libraries. The application, deployment configuration and account data remain private.
 
+## Security and releases
+
+[Report privately](SECURITY.md) · [Independent review status](AUDIT.md) · [Signed v1.0.0](https://github.com/MX12-Chat-Platform/mx12-protocol/releases/tag/v1.0.0) · [Verify the signature](RELEASES.md) · [Change history](CHANGELOG.md)
+
+The first signed public reference covers documentation and the local test kit. Before running a downloaded script, [verify the release](https://mirrax12.world/documentation/en/releases/) using an independently confirmed fingerprint. The proposed [MX12 review](https://mirrax12.world/documentation/en/audit/) includes hybrid secret chats and cross-device behavior. No independent MX12 audit result is claimed.
+
 ## Start here
 
 | Goal | Resource |

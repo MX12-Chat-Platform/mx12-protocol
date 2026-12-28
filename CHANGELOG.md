@@ -1,0 +1,14 @@
+# MX12 engineering reference changes
+
+[Release verification](RELEASES.md) · [Web history](https://mirrax12.world/documentation/en/releases/) · [Security policy](SECURITY.md)
+
+## v1.0.0 · 2026-12-28
+
+First signed snapshot of the public reference. Adds a reporting policy, review scope for both MLS profiles, a release public key and a detached signature over the SHA-256 manifest. This release documents existing interfaces. It makes no change to chat ciphersuites, client binaries or production key material.
+
+## Prior snapshots · 2026-12-28
+
+- [0b623a9](https://github.com/MX12-Chat-Platform/mx12-protocol/commit/0b623a93ee1e2dbfa1554cdc7880a95232542b08) — documented test boundaries and local schema inspection.
+- [6d6524a](https://github.com/MX12-Chat-Platform/mx12-protocol/commit/6d6524a2118b239ca8ac43ed6c99cf55474d82e5) — initial delivery schema, verification script, component inventory, notices and MPL sources.
+
+The new detached signature covers the manifest in v1.0.0 only. Earlier commits have no such MX12 release signature.
