@@ -6,6 +6,19 @@ This note covers new direct and group calls between compatible MX12 clients. It 
 
 Answer normally. Encryption starts automatically once all devices are ready. Tap the five emoji to view all 16 in a single grid. You can read them aloud row by row. For independent verification compare the roster and all symbols over a separate trusted channel. End the call if they differ. Never share a key, ticket or access token.
 
+## Direct and group calls
+
+A direct call has two accounts. A group uses the same encrypted media flow with a fixed roster of up to 16 accounts, one device per account. Every invitee must answer. If someone cannot join, start another call with the available participants. A departure ends the session. A new roster requires a new call and a fresh key.
+
+| Stage | Client behavior |
+| --- | --- |
+| Ringing | No conversation timer. |
+| Connecting | A small lock and moving arc indicate setup. The client checks membership, call ID and profile and derives its keys locally. |
+| Ready | All devices have signaled key readiness. This allows room admission without manual comparison. |
+| Connected | The local timer starts when the encrypted room is joined and at least one remote participant is present. Tap the emoji for optional comparison. |
+
+The clock measures connection time. It cannot establish microphone activity, intelligibility or identity. A reconnect within the same session preserves the original start. History counts from server-side key readiness and can include additional room admission time.
+
 ## Protocol flow
 
 1. The initiator starts a fresh call with a fixed roster of 2–16 accounts. Each participant accepts on one device. Changing membership requires a new call.
@@ -20,6 +33,7 @@ The service can manage room access, see membership and connection metadata, and 
 
 ## Review with test accounts
 
+- Test a direct call and a group. Delay one participant and check that no timer runs during setup. Confirm the timer starts once and survives a duplicate connection event.
 - Confirm cancellation prevents media startup, including when one participant declines.
 - Verify incompatible versions require an update with no plaintext fallback. Reload an older open browser tab before trying again.
 - Compare every symbol across clients. Test directions separately and check audio and decoded frames after a network change.
