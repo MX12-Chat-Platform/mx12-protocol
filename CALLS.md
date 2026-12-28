@@ -4,19 +4,19 @@ This note covers new direct and group calls between compatible MX12 clients. It 
 
 ## What participants should do
 
-Compare the participant list, displayed profile and all 16 emoji in order over an independent trusted channel. The five visible during a call are a preview. Cancel if any value differs or you cannot check it. Never share a key, ticket or access token.
+Answer normally. Encryption starts automatically once all devices are ready. Tap the five emoji to view all 16 in a single grid. You can read them aloud row by row. For independent verification compare the roster and all symbols over a separate trusted channel. End the call if they differ. Never share a key, ticket or access token.
 
 ## Protocol flow
 
 1. The initiator starts a fresh call with a fixed roster of 2–16 accounts. Each participant accepts on one device. Changing membership requires a new call.
 2. The application service checks account access, membership and a short-lived exchange ticket. It relays MLS KeyPackages, Welcome and tree data. The media key is derived on the participating clients.
-3. The standard profile uses X25519. A Premium initiator selects the hybrid profile through the service policy (X25519 + ML-KEM-768). Ed25519 signatures remain classical. Verify the displayed mode.
-4. Clients derive separate media and verification values through MLS exporters. Each user compares three rows of 5, 5 and 6 emoji. Software records confirmations but cannot tell whether a human actually compared them.
-5. Once all confirmations arrive, the service issues short-lived LiveKit admission tokens. Clients encrypt media frames. A room token alone cannot decrypt audio, video or screen sharing. The token expiry controls initial admission, not call duration.
+3. The standard profile uses X25519. A Premium initiator selects the hybrid profile through the service policy (X25519 + ML-KEM-768). Ed25519 signatures remain classical.
+4. Clients derive separate media and verification values through MLS exporters. After local checks, each client signals key readiness automatically. This signal does not attest to human comparison or authenticate the peer independently.
+5. Once all clients signal readiness, the service issues short-lived LiveKit admission tokens. Clients encrypt media frames. A room token alone cannot decrypt audio, video or screen sharing. The token expiry controls initial admission, not call duration.
 
 ## Trust boundary
 
-The service can manage room access, see membership and connection metadata, and interrupt calls. The normal exchange gives neither the application server nor the media forwarder the media key. This relies on authentic clients and independent verification. It does not prevent a participant recording a call, device compromise or delivery of modified web code. A matching account ID alone does not prove device identity. External phone calls, broadcasts and calendar meetings are outside this scope.
+The service can manage room access, see membership and connection metadata, and interrupt calls. The normal exchange gives neither the application server nor the media forwarder the media key. This assumes authentic clients. Without independent comparison, peer identity remains unconfirmed. It does not prevent a participant recording a call, device compromise or delivery of modified web code. A matching account ID alone does not prove device identity. External phone calls, broadcasts and calendar meetings are outside this scope.
 
 ## Review with test accounts
 
