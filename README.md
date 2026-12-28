@@ -10,6 +10,12 @@ This repository contains selected protocol definitions, a runnable web client ch
 
 [Review checklist and evidence boundaries](CHECKS.md) · [Reproduce the checks](#repeat-the-web-check)
 
+## Rebuild the iOS and Android encryption module
+
+[Mobile guide](NATIVE.md) · [Rust client + 10 tests](mobile.rs) · [Four target digests](NATIVE-SHA256SUMS) · [Verification on the site](https://mirrax12.world/documentation/en/verify/#native)
+
+Verify the signed manifest first. Build two ARM64 static archives for iPhone and Simulator, plus Android ARM64 and x86-64 shared libraries. Compare each output before packaging. This check covers a standalone library. The mobile apps, signing credentials and server remain private.
+
 ## Rebuild the browser encryption module
 
 [Build and compare](BUILD.md) · [Web bindings](web.rs) · [MLS adapter](mls.rs) · [Pinned dependencies](Cargo.lock) · [Expected output](WEB-SHA256SUMS)

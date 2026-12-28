@@ -2,6 +2,10 @@
 
 [Release verification](RELEASES.md) · [Web history](https://mirrax12.world/documentation/en/releases/) · [Security policy](SECURITY.md)
 
+## Main · mobile module r1
+
+Added the isolated Rust client, UniFFI exports, host tests, pinned Cargo inputs and pre-packaging hashes for four targets. [Mobile verification](NATIVE.md) explains the limits of the comparison. The [web-only revision](https://github.com/MX12-Chat-Platform/mx12-protocol/tree/66c957e24b87957e9b5b2f8b2894b37665c9cbac) remains available.
+
 ## Main · browser module r1
 
 Added the standalone browser encryption crate, locked dependencies, build instructions and byte comparison. Web tests now pin the r1 JS and WASM assets. The public source excludes mobile bindings, desktop and web application code, services and deployment files. The previous verification snapshot remains at 3ebc45538810b5ffada255451ace707b546b3b2f.

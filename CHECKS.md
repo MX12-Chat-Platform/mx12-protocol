@@ -2,6 +2,8 @@
 
 [Run both checks](README.md#repeat-the-web-check) · [Signed snapshots](RELEASES.md) · [Private reporting](SECURITY.md) · [Review scope](AUDIT.md)
 
+For iOS and Android follow [the mobile procedure](NATIVE.md). Separate host test results, target byte matches and app release evidence in your report. The Node.js instructions below cover the browser only.
+
 ## 1. Establish the input
 
 Use a separate folder, no production credentials and a clean Node.js environment. Record the full commit ID with `git rev-parse HEAD`. Use the manifest, key and signature from that same checkout. A tag and the current branch may describe different tests. Keep the original tag intact.

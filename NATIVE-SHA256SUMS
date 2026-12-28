@@ -1,0 +1,4 @@
+d7d700f97f9c67023cfa22126e1058f9696f797a8d3598b3015253d15d7e2340  aarch64-apple-ios-sim/libmx12_openmls.a
+ca1d2cc9995fbeda8ab12a01efd7a555f6bfd493940f8804a53b3cfcaac685e0  aarch64-apple-ios/libmx12_openmls.a
+a3f8e7218d329f2ef9a25a8944ddcdf0dfd37227d0ba43e2ec456f9a5fe87eaa  aarch64-linux-android/libmx12_openmls.so
+2fc27862d9f1f2e4bf39d56a1c978a7b4199200729d3de6c46d4d039b61b6d9b  x86_64-linux-android/libmx12_openmls.so
