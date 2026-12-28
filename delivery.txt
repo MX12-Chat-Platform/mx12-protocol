@@ -1,0 +1,25 @@
+# /secure/api/mls/
+GET   devices/
+POST  devices/  ← Device
+POST  devices/{device_id}/key-packages/  ← Packages
+GET   contexts/{kind}/{context_id}/group/
+POST  contexts/{kind}/{context_id}/group/  ← Group
+POST  contexts/{kind}/{context_id}/key-packages/{target_device_id}/claim/  ← Claim
+POST  contexts/{kind}/{context_id}/messages/  ← Delivery
+GET   contexts/{kind}/{context_id}/devices/{device_id}/inbox/
+POST  contexts/{kind}/{context_id}/devices/{device_id}/ack/  ← Ack
+POST  contexts/{kind}/{context_id}/recovery/  ← Recovery
+POST  contexts/{kind}/{context_id}/attachments/  ← multipart
+GET   contexts/{kind}/{context_id}/attachments/{attachment_id}/
+POST  contexts/{kind}/{context_id}/once-upload/  ← multipart
+POST  contexts/{kind}/{context_id}/once/  ← Once
+
+# JSON POST · ? = optional
+type Device = { device_id: uuid, signature_public_key: base64url, display_name?: string }
+type Packages = { key_packages: [{ ciphersuite: 1 | 79, key_package: base64url, proof: base64url }] }
+type Group = { creator_device_id: uuid, group_id: base64url, ciphersuite: 1 | 79 }
+type Claim = { requester_device_id: uuid }
+type Delivery = { sender_device_id: uuid, client_message_id: uuid, kind: application | proposal | commit, epoch: integer, payload: base64url, new_epoch?: integer, welcomes?: [{ recipient_device_id: uuid, client_message_id: uuid, key_package_reference: string, payload: base64url }], removed_device_ids?: [uuid] }
+type Ack = { delivery_message_ids: [integer] }
+type Recovery = { device_id: uuid, key_package_reference: string }
+type Once = { device_id: uuid, action: status, ids: [uuid] } | { device_id: uuid, action: open | revoke | screenshot, attachment_id: uuid, window_v?: any }

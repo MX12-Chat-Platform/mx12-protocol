@@ -1,0 +1,368 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mirrax12.world/static/mx12-protocol-v1/schema.json",
+  "title": "MX12 MLS \u00b7 selected canonical JSON requests v1",
+  "description": "Select the endpoint definition for POST. This profile omits optional extensions. Server checks permissions, cryptographic content and state separately.",
+  "x-post": {
+    "/secure/api/mls/devices/": "#/$defs/Device",
+    "/secure/api/mls/devices/{device_id}/key-packages/": "#/$defs/Packages",
+    "/secure/api/mls/contexts/{kind}/{context_id}/group/": "#/$defs/Group",
+    "/secure/api/mls/contexts/{kind}/{context_id}/key-packages/{target_device_id}/claim/": "#/$defs/Claim",
+    "/secure/api/mls/contexts/{kind}/{context_id}/messages/": "#/$defs/Delivery",
+    "/secure/api/mls/contexts/{kind}/{context_id}/devices/{device_id}/ack/": "#/$defs/Ack",
+    "/secure/api/mls/contexts/{kind}/{context_id}/recovery/": "#/$defs/Recovery",
+    "/secure/api/mls/contexts/{kind}/{context_id}/once/": "#/$defs/Once"
+  },
+  "$defs": {
+    "Device": {
+      "type": "object",
+      "properties": {
+        "device_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "signature_public_key": {
+          "type": "string",
+          "pattern": "^(?:[a-zA-Z0-9_-]{4})*(?:[a-zA-Z0-9_-]{2,3})?$",
+          "minLength": 43,
+          "maxLength": 43,
+          "description": "base64url without padding, 32\u201332 decoded bytes"
+        },
+        "display_name": {
+          "type": "string",
+          "maxLength": 120
+        }
+      },
+      "required": [
+        "device_id",
+        "signature_public_key"
+      ],
+      "additionalProperties": false
+    },
+    "Packages": {
+      "type": "object",
+      "properties": {
+        "key_packages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ciphersuite": {
+                "type": "integer",
+                "enum": [
+                  1,
+                  79
+                ]
+              },
+              "key_package": {
+                "type": "string",
+                "pattern": "^(?:[a-zA-Z0-9_-]{4})*(?:[a-zA-Z0-9_-]{2,3})?$",
+                "minLength": 2,
+                "maxLength": 87382,
+                "description": "base64url without padding, 1\u201365536 decoded bytes"
+              },
+              "proof": {
+                "type": "string",
+                "pattern": "^(?:[a-zA-Z0-9_-]{4})*(?:[a-zA-Z0-9_-]{2,3})?$",
+                "minLength": 86,
+                "maxLength": 86,
+                "description": "base64url without padding, 64\u201364 decoded bytes"
+              }
+            },
+            "required": [
+              "ciphersuite",
+              "key_package",
+              "proof"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 25
+        }
+      },
+      "required": [
+        "key_packages"
+      ],
+      "additionalProperties": false
+    },
+    "Group": {
+      "type": "object",
+      "properties": {
+        "creator_device_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "group_id": {
+          "type": "string",
+          "pattern": "^(?:[a-zA-Z0-9_-]{4})*(?:[a-zA-Z0-9_-]{2,3})?$",
+          "minLength": 22,
+          "maxLength": 340,
+          "description": "base64url without padding, 16\u2013255 decoded bytes"
+        },
+        "ciphersuite": {
+          "type": "integer",
+          "enum": [
+            1,
+            79
+          ]
+        }
+      },
+      "required": [
+        "creator_device_id",
+        "group_id",
+        "ciphersuite"
+      ],
+      "additionalProperties": false
+    },
+    "Claim": {
+      "type": "object",
+      "properties": {
+        "requester_device_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "requester_device_id"
+      ],
+      "additionalProperties": false
+    },
+    "Delivery": {
+      "type": "object",
+      "properties": {
+        "sender_device_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "client_message_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "kind": {
+          "enum": [
+            "application",
+            "proposal",
+            "commit"
+          ]
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "string",
+          "pattern": "^(?:[a-zA-Z0-9_-]{4})*(?:[a-zA-Z0-9_-]{2,3})?$",
+          "minLength": 2,
+          "maxLength": 1398102,
+          "description": "base64url without padding, 1\u20131048576 decoded bytes"
+        },
+        "new_epoch": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "welcomes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "recipient_device_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "client_message_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "key_package_reference": {
+                "type": "string",
+                "minLength": 1
+              },
+              "payload": {
+                "type": "string",
+                "pattern": "^(?:[a-zA-Z0-9_-]{4})*(?:[a-zA-Z0-9_-]{2,3})?$",
+                "minLength": 2,
+                "maxLength": 1398102,
+                "description": "base64url without padding, 1\u20131048576 decoded bytes"
+              }
+            },
+            "required": [
+              "recipient_device_id",
+              "client_message_id",
+              "key_package_reference",
+              "payload"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "removed_device_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "required": [
+        "sender_device_id",
+        "client_message_id",
+        "kind",
+        "epoch",
+        "payload"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "commit"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "new_epoch"
+        ]
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "new_epoch"
+              ]
+            },
+            {
+              "required": [
+                "welcomes"
+              ]
+            },
+            {
+              "required": [
+                "removed_device_ids"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "Ack": {
+      "type": "object",
+      "properties": {
+        "delivery_message_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minItems": 1,
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "delivery_message_ids"
+      ],
+      "additionalProperties": false
+    },
+    "Recovery": {
+      "type": "object",
+      "properties": {
+        "device_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "key_package_reference": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "device_id",
+        "key_package_reference"
+      ],
+      "additionalProperties": false
+    },
+    "Once": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "device_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "action": {
+              "const": "status"
+            },
+            "ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "minItems": 0,
+              "maxItems": 100
+            }
+          },
+          "required": [
+            "device_id",
+            "action",
+            "ids"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "device_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "action": {
+              "enum": [
+                "open",
+                "revoke",
+                "screenshot"
+              ]
+            },
+            "attachment_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "window_v": {}
+          },
+          "required": [
+            "device_id",
+            "action",
+            "attachment_id"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/Device"
+    },
+    {
+      "$ref": "#/$defs/Packages"
+    },
+    {
+      "$ref": "#/$defs/Group"
+    },
+    {
+      "$ref": "#/$defs/Claim"
+    },
+    {
+      "$ref": "#/$defs/Delivery"
+    },
+    {
+      "$ref": "#/$defs/Ack"
+    },
+    {
+      "$ref": "#/$defs/Recovery"
+    },
+    {
+      "$ref": "#/$defs/Once"
+    }
+  ]
+}
