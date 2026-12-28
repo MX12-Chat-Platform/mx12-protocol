@@ -2,7 +2,11 @@
 
 [Release verification](RELEASES.md) · [Web history](https://mirrax12.world/documentation/en/releases/) · [Security policy](SECURITY.md)
 
-## Main · documentation update
+## Main · verification update
+
+Added CHECKS.md and verify-state.mjs. The README now checks the signed manifest and both scripts before loading the pinned assets. The release tag v1.0.0 is unchanged.
+
+## Earlier documentation update
 
 Added DELIVERY.md, expanded delivery.txt with response projections, optional fields and synthetic requests, and linked phone and browser delivery states from the README. The main branch has its own signed manifest. The tagged v1.0.0 snapshot remains unchanged.
 

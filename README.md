@@ -8,6 +8,8 @@ MX12 combines a messenger with optional tools for communication, travel and team
 
 This repository contains selected protocol definitions, a runnable web client check, licensing records and source archives for covered third-party libraries. The application, deployment configuration and account data remain private.
 
+[Review checklist and evidence boundaries](CHECKS.md) · [Reproduce the checks](#repeat-the-web-check)
+
 ## Security and releases
 
 [Report privately](SECURITY.md) · [Independent review status](AUDIT.md) · [Signed v1.0.0](https://github.com/MX12-Chat-Platform/mx12-protocol/releases/tag/v1.0.0) · [Verify the signature](RELEASES.md) · [Change history](CHANGELOG.md)
@@ -92,28 +94,40 @@ The client reference uses OpenMLS 0.9.0. See [RFC 9420](https://www.rfc-editor.o
 
 ## Repeat the web check
 
-Use Node.js 22 or newer. Review [verify.mjs](verify.mjs) before executing it. From the repository root, use an empty temporary directory for the two public assets.
+Use a fresh checkout of this revision. Record the commit ID. The historical v1.0.0 tag contains the original test only. Follow [the review checklist](CHECKS.md) to confirm the publisher fingerprint through an independent trusted channel first. Review both scripts before running. Use Node.js 22+, OpenSSL 3, curl and shasum in a clean shell. Stop on any error.
 
 ~~~sh
 set -eu
+expected=66b494caab5b1870acd0126f2f8e90da735dd21d40b9dc0964e25b5f436a88de
+actual=$(openssl pkey -pubin -in release.pem -outform DER | openssl dgst -sha256 -r | cut -d ' ' -f 1)
+test "$actual" = "$expected"
+openssl dgst -sha256 -verify release.pem -signature SHA256SUMS.sig SHA256SUMS
 shasum -a 256 -c SHA256SUMS
+for file in verify.mjs verify-state.mjs; do
+  grep -Fx "$(shasum -a 256 "$file")" SHA256SUMS
+done
 work=$(mktemp -d)
-cp verify.mjs "$work/"
+cp verify.mjs verify-state.mjs "$work/"
 cd "$work"
-for f in mx12_rotate30.js mx12_rotate30_bg.wasm; do
-  curl -fsSLO "https://mirrax12.world/static/js/$f"
+for file in mx12_rotate30.js mx12_rotate30_bg.wasm; do
+  curl --proto '=https' --proto-redir '=https' -fsSLO "https://mirrax12.world/static/js/$file"
 done
 node verify.mjs
+node verify-state.mjs
 ~~~
 
-Expected output
+After **Verified OK** and the file checks, expect
 
 ~~~text
 PASS 1 Welcome / Application / Restore / Commit / Reply
 PASS 79 Welcome / Application / Restore / Commit / Reply
+PASS 1 Cancel / Restart both / Bidirectional
+PASS 79 Cancel / Restart both / Bidirectional
 ~~~
 
-The script checks pinned asset digests before loading the module. It creates two ephemeral clients in memory. No production account or message is involved. Stop on a digest mismatch and verify the intended version. This functional check cannot attest to server behavior, native binary provenance or an independent security audit.
+[verify-state.mjs](verify-state.mjs) restores a staged rotation, cancels it locally, checks the unchanged epoch, completes another rotation and restores both clients. Each client sends a fresh message to its peer. No production data or credentials are required.
+
+Each script checks pinned asset digests before loading the module. It creates two ephemeral clients in memory. No production account or message is involved. Stop on a digest mismatch and verify the intended version. This functional check cannot attest to server behavior, native binary provenance or an independent security audit.
 
 ### What a passing result establishes
 

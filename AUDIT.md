@@ -6,6 +6,8 @@
 
 ## What can be reproduced today
 
+Use [CHECKS.md](CHECKS.md) for the evidence matrix, stop conditions and result record on the current branch. The original tag has only the first test.
+
 The [web check](verify.mjs) runs two temporary clients with the pinned browser module. It covers Welcome, application messages, snapshot restore, a membership epoch update and a reply. A passing test does not audit code, attest to deployed server behavior or certify mobile builds. An upstream OpenMLS review covers the upstream scope only.
 
 ## Proposed independent engagement

@@ -2,7 +2,9 @@
 
 [Release v1.0.0](https://github.com/MX12-Chat-Platform/mx12-protocol/releases/tag/v1.0.0) · [Web verification](https://mirrax12.world/documentation/en/releases/) · [History](CHANGELOG.md)
 
-Download the source archive for v1.0.0 from Releases and extract it into an empty directory. Run the commands from the extracted root. Alternatively check out the release tag in a clean clone. Use OpenSSL 3 and shasum on macOS or Linux. No account or production keys are needed.
+**Current branch** — use the [review checklist](CHECKS.md) and [combined commands](README.md#repeat-the-web-check) from the exact revision under review. The two-test procedure requires both scripts in its signed manifest.
+
+**Historical tag** — download the source archive for v1.0.0 from Releases and extract it into an empty directory. Run the commands from the extracted root. Alternatively check out the release tag in a clean clone. Use OpenSSL 3 and shasum on macOS or Linux. No account or production keys are needed.
 
 1. Confirm the expected version in CHANGELOG.md. Compare the SHA-256 fingerprint of the DER-encoded SubjectPublicKeyInfo with a copy you trust independently. The [site](https://mirrax12.world/documentation/en/releases/) publishes the same fingerprint.
 2. Verify the detached ECDSA P-256/SHA-256 signature over the exact bytes of SHA256SUMS.
