@@ -1,25 +1,301 @@
-# /secure/api/mls/
-GET   devices/
-POST  devices/  ← Device
-POST  devices/{device_id}/key-packages/  ← Packages
-GET   contexts/{kind}/{context_id}/group/
-POST  contexts/{kind}/{context_id}/group/  ← Group
-POST  contexts/{kind}/{context_id}/key-packages/{target_device_id}/claim/  ← Claim
-POST  contexts/{kind}/{context_id}/messages/  ← Delivery
-GET   contexts/{kind}/{context_id}/devices/{device_id}/inbox/
-POST  contexts/{kind}/{context_id}/devices/{device_id}/ack/  ← Ack
-POST  contexts/{kind}/{context_id}/recovery/  ← Recovery
-POST  contexts/{kind}/{context_id}/attachments/  ← multipart
-GET   contexts/{kind}/{context_id}/attachments/{attachment_id}/
-POST  contexts/{kind}/{context_id}/once-upload/  ← multipart
-POST  contexts/{kind}/{context_id}/once/  ← Once
+# MX12 delivery · descriptive notation · ? optional · selected response fields
 
-# JSON POST · ? = optional
-type Device = { device_id: uuid, signature_public_key: base64url, display_name?: string }
-type Packages = { key_packages: [{ ciphersuite: 1 | 79, key_package: base64url, proof: base64url }] }
-type Group = { creator_device_id: uuid, group_id: base64url, ciphersuite: 1 | 79 }
-type Claim = { requester_device_id: uuid }
-type Delivery = { sender_device_id: uuid, client_message_id: uuid, kind: application | proposal | commit, epoch: integer, payload: base64url, new_epoch?: integer, welcomes?: [{ recipient_device_id: uuid, client_message_id: uuid, key_package_reference: string, payload: base64url }], removed_device_ids?: [uuid] }
-type Ack = { delivery_message_ids: [integer] }
-type Recovery = { device_id: uuid, key_package_reference: string }
-type Once = { device_id: uuid, action: status, ids: [uuid] } | { device_id: uuid, action: open | revoke | screenshot, attachment_id: uuid, window_v?: any }
+type Device = {
+  device_id: uuid
+  signature_public_key: base64url  [minLength=43, maxLength=43]
+  display_name?: string  [maxLength=120]
+}
+
+type Packages = {
+  key_packages: Array<{
+    ciphersuite: 1 | 79
+    key_package: base64url  [minLength=2, maxLength=87382]
+    proof: base64url  [minLength=86, maxLength=86]
+  }>  [minItems=1, maxItems=25]
+}
+
+type Group = {
+  creator_device_id: uuid
+  group_id: base64url  [minLength=22, maxLength=340]
+  ciphersuite: 1 | 79
+}
+
+type Claim = {
+  requester_device_id: uuid
+}
+
+type Delivery = {
+  sender_device_id: uuid
+  client_message_id: uuid
+  kind: "application" | "proposal" | "commit"
+  epoch: integer  [minimum=0]
+  payload: base64url  [minLength=2, maxLength=1398102]
+  new_epoch?: integer  [minimum=0]
+  welcomes?: Array<{
+    recipient_device_id: uuid
+    client_message_id: uuid
+    key_package_reference: string  [minLength=1]
+    payload: base64url  [minLength=2, maxLength=1398102]
+  }>
+  removed_device_ids?: Array<uuid>
+}
+
+type Ack = {
+  delivery_message_ids: Array<integer  [minimum=1]>  [minItems=1, maxItems=200]
+}
+
+type Recovery = {
+  device_id: uuid
+  key_package_reference: string  [minLength=1]
+}
+
+type Once = {
+  device_id: uuid
+  action: "status"
+  ids: Array<uuid>  [minItems=0, maxItems=100]
+} | {
+  device_id: uuid
+  action: "open" | "revoke" | "screenshot"
+  attachment_id: uuid
+  window_v?: unknown
+}
+
+type DeviceInfo = {
+  device_id: uuid
+  user_id: integer
+  display_name: string
+  credential_identity: base64url
+  signature_public_key: base64url
+  available_key_packages: integer
+  key_packages_by_suite?: Map<string, integer>
+  active_group_member?: boolean
+}
+type GroupInfo = {
+  context_kind: string
+  context_id: string
+  group_id: base64url
+  ciphersuite: 1 | 79
+  current_epoch: integer
+  membership_snapshot_hash: string
+  can_reinit?: boolean
+  has_messages?: boolean
+  rotation_due?: boolean
+}
+type Directory = {
+  devices: DeviceInfo[]
+  missing_user_ids: integer[]
+  remove_devices: DeviceInfo[]
+  recovery_requests: Array<{ device_id: uuid, nonce: uuid }>
+}
+type InboxItem = {
+  delivery_message_id: integer
+  sender_device_id: uuid
+  kind: "application" | "proposal" | "commit" | "welcome"
+  epoch: integer
+  new_epoch: integer | null
+  payload: base64url
+  payload_sha256: string
+  created_at: timestamp
+}
+type Upload = {
+  device_id: uuid
+  attachment_id: uuid
+  ciphertext: binary
+  ciphertext_sha256?: string
+}
+type Reuse = {
+  device_id: uuid
+  attachment_id: uuid
+  source_room: string
+  source_attachment: uuid
+}
+type OnceUpload = Upload & { view_seconds?: "0" | "30" | "60" }
+type FileInfo = {
+  attachment_id: uuid
+  ciphertext_size: integer
+  ciphertext_sha256: string
+  expires_at: timestamp
+}
+type Window = { seconds: integer, ms: integer, shot: boolean }
+type OnceResult = {
+  state: string
+  meta: Map<uuid, Window>
+  data?: base64
+}
+type Accepted = {
+  delivery_message_id: integer
+  kind: string
+  epoch: integer
+  new_epoch: integer | null
+  welcome_message_ids: integer[]
+}
+type Duplicate = { delivery_message_id: integer, duplicate: true }
+type Conflict = {
+  detail?: string
+  error?: string
+  current_epoch?: integer
+  reason?: string
+}
+
+# Operations
+
+GET /secure/api/mls/devices/
+  in   —
+  out  200 { protocol: string, devices: DeviceInfo[] }
+
+POST /secure/api/mls/devices/
+  in   Device
+  out  201 | 200 { device: DeviceInfo }
+
+POST /secure/api/mls/devices/{device_id}/key-packages/
+  in   Packages
+  out  201 { published: integer, expires_at: timestamp }
+
+GET /secure/api/mls/contexts/{kind}/{context_id}/group/
+  in   query optional=1
+  out  200 { group: GroupInfo, directory: Directory } | { group: null }
+
+POST /secure/api/mls/contexts/{kind}/{context_id}/group/
+  in   Group
+  out  201 { group: GroupInfo }
+
+POST /secure/api/mls/contexts/{kind}/{context_id}/key-packages/{target_device_id}/claim/
+  in   Claim
+  out  200 { device_id: uuid, credential_identity: base64url, reference: string, ciphersuite: integer, key_package: base64url } | { retry_sync: true }
+
+POST /secure/api/mls/contexts/{kind}/{context_id}/messages/
+  in   Delivery
+  out  201 Accepted | 200 Duplicate | 409 Conflict
+
+GET /secure/api/mls/contexts/{kind}/{context_id}/devices/{device_id}/inbox/
+  in   query after_epoch=7
+  out  200 { group: GroupInfo, recover_empty: boolean, retry_requested: boolean, messages: InboxItem[] }
+
+POST /secure/api/mls/contexts/{kind}/{context_id}/devices/{device_id}/ack/
+  in   Ack
+  out  200 { acknowledged: integer }
+
+POST /secure/api/mls/contexts/{kind}/{context_id}/recovery/
+  in   Recovery
+  out  200 { recovery_nonce: uuid, requested_at: timestamp }
+
+POST /secure/api/mls/contexts/{kind}/{context_id}/attachments/
+  in   multipart Upload | Reuse
+  out  201 FileInfo
+
+GET /secure/api/mls/contexts/{kind}/{context_id}/attachments/{attachment_id}/
+  in   query device_id=uuid
+  out  200 binary
+
+POST /secure/api/mls/contexts/{kind}/{context_id}/once-upload/
+  in   multipart OnceUpload
+  out  201 FileInfo
+
+POST /secure/api/mls/contexts/{kind}/{context_id}/once/
+  in   Once
+  out  200 { states: Map<uuid, string>, meta: Map<uuid, Window> } | OnceResult
+
+# Optional MX12 extensions outside the strict JSON request examples
+Claim.expected_epoch?: integer
+Delivery.expected_group_id?: base64url
+Delivery.recovery?: { device_id: uuid, nonce: uuid }
+Delivery.notify_message?: boolean
+
+# Selected HTTP 409 alternatives
+{ "error": "session_changed" }
+{ "detail": "MLS epoch is stale.", "current_epoch": 8 }
+{ "error": "commit_required", "reason": "membership_changed" }
+{ "error": "commit_required", "reason": "epoch_rotation_due" }
+{ "error": "recipient_not_ready" }
+{ "error": "recovery_superseded" }
+
+# Synthetic envelopes only. Byte strings are placeholders, not valid MLS frames.
+
+POST /secure/api/mls/devices/
+# request
+{
+  "device_id": "00000000-0000-4000-8000-000000000001",
+  "signature_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+  "display_name": "Test A"
+}
+
+POST /secure/api/mls/devices/{device_id}/key-packages/
+# request
+{
+  "key_packages": [
+    {
+      "ciphersuite": 1,
+      "key_package": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0-P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn8",
+      "proof": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0-Pw"
+    }
+  ]
+}
+
+GET /secure/api/mls/contexts/{kind}/{context_id}/group/
+# response
+{
+  "group": null
+}
+
+POST /secure/api/mls/contexts/{kind}/{context_id}/group/
+# request
+{
+  "creator_device_id": "00000000-0000-4000-8000-000000000001",
+  "group_id": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYX",
+  "ciphersuite": 1
+}
+
+POST /secure/api/mls/contexts/{kind}/{context_id}/key-packages/{target_device_id}/claim/
+# request
+{
+  "requester_device_id": "00000000-0000-4000-8000-000000000001"
+}
+
+POST /secure/api/mls/contexts/{kind}/{context_id}/messages/
+# request
+{
+  "sender_device_id": "00000000-0000-4000-8000-000000000001",
+  "client_message_id": "00000000-0000-4000-8000-000000000003",
+  "kind": "application",
+  "epoch": 7,
+  "payload": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+}
+
+# response
+{
+  "delivery_message_id": 401,
+  "kind": "application",
+  "epoch": 7,
+  "new_epoch": null,
+  "welcome_message_ids": []
+}
+
+POST /secure/api/mls/contexts/{kind}/{context_id}/devices/{device_id}/ack/
+# request
+{
+  "delivery_message_ids": [
+    401
+  ]
+}
+
+# response
+{
+  "acknowledged": 1
+}
+
+POST /secure/api/mls/contexts/{kind}/{context_id}/recovery/
+# request
+{
+  "device_id": "00000000-0000-4000-8000-000000000002",
+  "key_package_reference": "sample-reference"
+}
+
+POST /secure/api/mls/contexts/{kind}/{context_id}/once/
+# request
+{
+  "device_id": "00000000-0000-4000-8000-000000000002",
+  "action": "status",
+  "ids": [
+    "00000000-0000-4000-8000-000000000004"
+  ]
+}

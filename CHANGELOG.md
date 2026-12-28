@@ -2,6 +2,10 @@
 
 [Release verification](RELEASES.md) · [Web history](https://mirrax12.world/documentation/en/releases/) · [Security policy](SECURITY.md)
 
+## Main · documentation update
+
+Added DELIVERY.md, expanded delivery.txt with response projections, optional fields and synthetic requests, and linked phone and browser delivery states from the README. The main branch has its own signed manifest. The tagged v1.0.0 snapshot remains unchanged.
+
 ## v1.0.0 · 2026-12-28
 
 First signed snapshot of the public reference. Adds a reporting policy, review scope for both MLS profiles, a release public key and a detached signature over the SHA-256 manifest. This release documents existing interfaces. It makes no change to chat ciphersuites, client binaries or production key material.

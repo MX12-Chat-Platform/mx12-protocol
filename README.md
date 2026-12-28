@@ -14,6 +14,21 @@ This repository contains selected protocol definitions, a runnable web client ch
 
 The first signed public reference covers documentation and the local test kit. Before running a downloaded script, [verify the release](https://mirrax12.world/documentation/en/releases/) using an independently confirmed fingerprint. The proposed [MX12 review](https://mirrax12.world/documentation/en/audit/) includes hybrid secret chats and cross-device behavior. No independent MX12 audit result is claimed.
 
+## Follow a delivery
+
+[Field guide with all 14 operations](DELIVERY.md) · [Request and response types](delivery.txt) · [Русская схема](https://mirrax12.world/documentation/ru/protocol/)
+
+A **client message ID** identifies an outbound attempt within one group and sender device. A **delivery ID** identifies the stored record. The recipient’s phone and browser process their own inboxes. Neither server acceptance nor a device ACK tells you that a person read a message.
+
+| Scenario | Start here | What to check |
+| --- | --- | --- |
+| Start a protected chat | [Group directory](https://mirrax12.world/documentation/en/protocol/#directory-op) | Group ID, suite, enrolled devices and outstanding membership changes |
+| Response lost on send | [Retry handling](DELIVERY.md#conflict-handling) | Reconcile the original envelope and delivery ID |
+| Phone ahead of web | [Device inbox](https://mirrax12.world/documentation/en/protocol/#inbox-op) | Local epoch, pending commits and per-device ACKs |
+| Review a call | [Calls and media](https://mirrax12.world/documentation/en/messaging/#messaging-3) | Room symbols, microphone, routing and call lifecycle |
+
+**Call boundary.** MX12 issues media room keys and access tokens. The four symbols help participants compare a room. A match alone cannot establish identity. The MLS web check covers message processing only.
+
 ## Start here
 
 | Goal | Resource |
