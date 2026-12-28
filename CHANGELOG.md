@@ -2,7 +2,11 @@
 
 [Release verification](RELEASES.md) · [Web history](https://mirrax12.world/documentation/en/releases/) · [Security policy](SECURITY.md)
 
-## Main · verification update
+## Main · browser module r1
+
+Added the standalone browser encryption crate, locked dependencies, build instructions and byte comparison. Web tests now pin the r1 JS and WASM assets. The public source excludes mobile bindings, desktop and web application code, services and deployment files. The previous verification snapshot remains at 3ebc45538810b5ffada255451ace707b546b3b2f.
+
+## Earlier verification update
 
 Added CHECKS.md and verify-state.mjs. The README now checks the signed manifest and both scripts before loading the pinned assets. The release tag v1.0.0 is unchanged.
 

@@ -10,6 +10,10 @@ Use [CHECKS.md](CHECKS.md) for the evidence matrix, stop conditions and result r
 
 The [web check](verify.mjs) runs two temporary clients with the pinned browser module. It covers Welcome, application messages, snapshot restore, a membership epoch update and a reply. A passing test does not audit code, attest to deployed server behavior or certify mobile builds. An upstream OpenMLS review covers the upstream scope only.
 
+### Rebuild evidence
+
+Run the [isolated build](BUILD.md) from a verified checkout and record the comparison timestamp and host. Capture the actual asset URLs loaded by your own browser. Coverage ends at the exported WASM interface. Review of application storage, device enrollment, delivery and media still requires separate evidence.
+
 ## Proposed independent engagement
 
 | Area | Evidence requested |

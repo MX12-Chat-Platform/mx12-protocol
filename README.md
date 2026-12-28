@@ -10,6 +10,19 @@ This repository contains selected protocol definitions, a runnable web client ch
 
 [Review checklist and evidence boundaries](CHECKS.md) · [Reproduce the checks](#repeat-the-web-check)
 
+## Rebuild the browser encryption module
+
+[Build and compare](BUILD.md) · [Web bindings](web.rs) · [MLS adapter](mls.rs) · [Pinned dependencies](Cargo.lock) · [Expected output](WEB-SHA256SUMS)
+
+The isolated Rust crate builds the two browser assets used by the MX12 web chat loader. The build reads local source and locked crates. Only the separate comparison step contacts the website. Verify the signed inputs and follow the toolchain instructions in BUILD.md first.
+
+~~~sh
+sh rebuild.sh
+sh compare.sh
+~~~
+
+The comparison checks both files byte for byte and checks the public loader references. It covers this browser module only. The app, account services, delivery backend, storage integration and mobile projects remain private.
+
 ## Security and releases
 
 [Report privately](SECURITY.md) · [Independent review status](AUDIT.md) · [Signed v1.0.0](https://github.com/MX12-Chat-Platform/mx12-protocol/releases/tag/v1.0.0) · [Verify the signature](RELEASES.md) · [Change history](CHANGELOG.md)
@@ -109,7 +122,7 @@ done
 work=$(mktemp -d)
 cp verify.mjs verify-state.mjs "$work/"
 cd "$work"
-for file in mx12_rotate30.js mx12_rotate30_bg.wasm; do
+for file in mx12_mls_r1.js mx12_mls_r1_bg.wasm; do
   curl --proto '=https' --proto-redir '=https' -fsSLO "https://mirrax12.world/static/js/$file"
 done
 node verify.mjs

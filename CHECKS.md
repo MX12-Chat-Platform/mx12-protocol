@@ -10,6 +10,10 @@ Confirm the SHA-256 fingerprint of the DER public key with the publisher through
 
 Inspect the manifest for the expected filenames, then follow the README commands. The detached signature authenticates the manifest under the selected key. The manifest binds the scripts to their bytes. Each script pins the browser assets before importing them. The assets are fetched from the live site and can change. A mismatch means stop and identify the matching release.
 
+### Rebuild the module
+
+[BUILD.md](BUILD.md) describes an additional source-to-artifact check for the browser module. Record the compiler, host target, wasm-bindgen version and both output digests. Report MATCH only after compare.sh completes. A byte match and a functional PASS answer different questions.
+
 ## 2. Match evidence to claims
 
 | Question | Evidence available here | Remaining evidence |
@@ -19,7 +23,7 @@ Inspect the manifest for the expected filenames, then follow the README commands
 | What does profile 79 demonstrate? | Successful exchange with the supplied suite selector | Exact implementation and draft revision require build provenance and review. Ed25519 remains classical |
 | Does a phone ACK apply to a browser? | DELIVERY.md describes separate device queues | Reproduce in an isolated deployment with two devices and recorded server receipts |
 | Who distributes call keys? | MX12 provides the room key and access token. Symbols compare the room | Media and signaling require separate review. Neither script places a call |
-| Can a reviewer rebuild the app? | Pinned JS/WASM digests, library inventory and covered MPL archives | No complete app source, reproducible build attestation or mapping to store binaries here |
+| Can a reviewer rebuild the app? | Rebuildable browser module, pinned JS/WASM digests, library inventory and covered MPL archives | No complete app source, reproducible build attestation or mapping to store binaries here |
 
 ## 3. Record results
 

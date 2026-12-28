@@ -8,8 +8,8 @@ function checked(name, digest) {
   assert.equal(createHash('sha256').update(data).digest('hex'),digest,'Different release: '+name);
   return data;
 }
-const js=checked('mx12_rotate30.js','e6b6c396c37ea98b0f7b1b3687cdcbc916bf9a7e9fb80ebec9ba4d7395c35d5a');
-const wasm=checked('mx12_rotate30_bg.wasm','12a13142630134901cfbb4fc3b7a69e792c6053d906303217ee5ce3aec769c4c');
+const js=checked('mx12_mls_r1.js','0195bb4ea5d8fc860f5d03f4be138f2c29e097ba61b0ffc92c74819b821eec56');
+const wasm=checked('mx12_mls_r1_bg.wasm','b94375ec9d729cd42ed5959a5e629ee7b6193c1173e6b8b13a9f7515bc76d8fb');
 const {initSync,WasmMlsClient:Client}=await import('data:text/javascript;base64,'+js.toString('base64'));
 initSync({module:wasm});
 // Functional lifecycle checks. Use fresh in-memory fixtures for every suite.
