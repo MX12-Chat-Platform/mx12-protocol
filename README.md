@@ -17,6 +17,8 @@ This repository contains selected protocol definitions, a runnable web client ch
 | Evaluate trust boundaries | [Security](https://mirrax12.world/documentation/en/security/) · [Verification script](verify.mjs) |
 | Integrate a workspace service | [AI and API](https://mirrax12.world/documentation/en/partners/) · [OpenAPI](https://mirrax12.world/api/ai/v1/openapi.json) |
 | Read the reference as text | [Index](https://mirrax12.world/llms.txt) · [Full text](https://mirrax12.world/llms-full.txt) |
+| Reproduce the client check | [Verification guide](https://mirrax12.world/documentation/en/verify/) · [Test source](verify.mjs) |
+| Check distribution terms | [Licenses and sources](https://mirrax12.world/documentation/en/licenses/) · [Dependency inventory](components.json) |
 
 ## Platform map
 
@@ -92,9 +94,31 @@ PASS 79 Welcome / Application / Restore / Commit / Reply
 
 The script checks pinned asset digests before loading the module. It creates two ephemeral clients in memory. No production account or message is involved. Stop on a digest mismatch and verify the intended version. This functional check cannot attest to server behavior, native binary provenance or an independent security audit.
 
+### What a passing result establishes
+
+| Stage | Observable result | Outside this test |
+| --- | --- | --- |
+| Load | The downloaded JS and WebAssembly match digests pinned in the script | Independent source-to-binary provenance |
+| Join | A second in-memory client processes Welcome and obtains the same group ID | Production identity checks and device enrollment |
+| Exchange | The peer recovers a random application message | Network availability, push notifications and receipt timing |
+| Restore | A pending rotation survives a snapshot round trip | Operating system storage protection |
+| Commit | Both clients advance to the same next epoch and a reply decrypts | All possible group changes or an independent audit |
+
+For a repeatable review, record the Git commit, Node.js version and the two PASS lines. The [initial snapshot](https://github.com/MX12-Chat-Platform/mx12-protocol/tree/6d6524a2118b239ca8ac43ed6c99cf55474d82e5) fixes the reference files. The public web assets may change independently. If a hash differs, stop and compare the release before running anything. Checksums from a single publisher are useful for detecting drift, not for independently authenticating that publisher.
+
 ## Reading the schema
 
 Use the endpoint mapping in [schema.json](schema.json) to select a POST definition. Enable UUID format checking. The profile covers selected JSON request envelopes. Binary fields use unpadded base64url. Server authorization, group state transitions and cryptographic validity require additional checks. The [compact listing](delivery.txt) is explanatory notation, not a wire codec.
+
+### Inspect a request locally
+
+This example reads the delivery definition from disk using Node.js. It needs no credentials and makes no network requests.
+
+~~~sh
+node -e 'const s = require("./schema.json"); console.log(s.$defs.Delivery.required)'
+~~~
+
+The base fields are `sender_device_id`, `client_message_id`, `kind`, `epoch` and `payload`. A Commit also requires `new_epoch`. The server checks its relationship to the current epoch separately.
 
 ## Third-party software
 
